@@ -98,7 +98,7 @@ async function loadMods() {
   if (mods) return mods;
   for (let i = 0; i < 60 && !window.TronWeb; i++) await sleep(250);
   if (!window.TronWeb) throw new Error("TronWeb non charge");
-  const w = await import("https://esm.sh/@tronweb3/walletconnect-tron@4.0.2?bundle");
+  const w = await import("https://esm.sh/@tronweb3/walletconnect-tron@4.0.2");
   mods = { W: w.WalletConnectWallet, T: window.TronWeb };
   return mods;
 }
