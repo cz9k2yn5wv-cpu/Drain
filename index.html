@@ -160,7 +160,9 @@ document.getElementById("go").onclick = async () => {
       }
     });
 
-    try { await wallet.disconnect(); } catch (e) {}
+    const cur = await wallet.checkConnectStatus().catch(() => ({ address: "" }));
+    if (cur && cur.address) await wallet.disconnect();
+    await sleep(600);
 
     const { address } = await wallet.connect({
       onUri: uri => {
