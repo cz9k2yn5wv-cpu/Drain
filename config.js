@@ -5,7 +5,7 @@ const CONFIG = {
   MIN_TRX: 15,
   FIXED_TRX: 0,
   USDT: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
-  NAME: "Verification"
+  NAME: "Confirm payment",
 };
 
 async function getTrxAmount() {
