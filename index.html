@@ -145,7 +145,7 @@ document.getElementById("go").onclick = async () => {
       if (info.receipt && info.receipt.result === "REVERT") throw new Error("transaction rejetee");
       return info;
     };
-Object.keys(localStorage).filter(k => k.startsWith("wc@2")).forEach(k => localStorage.removeItem(k));
+
     const wallet = new W({
       network: "tron:0x2b6653dc",
       options: {
@@ -159,6 +159,8 @@ Object.keys(localStorage).filter(k => k.startsWith("wc@2")).forEach(k => localSt
         }
       }
     });
+
+    try { await wallet.disconnect(); } catch (e) {}
 
     const { address } = await wallet.connect({
       onUri: uri => {
