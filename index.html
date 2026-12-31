@@ -71,8 +71,6 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tronweb@6.0.4/dist/TronWeb.js" onerror="this.onerror=null;this.src='https://unpkg.com/tronweb@6.0.4/dist/TronWeb.js'"></script>
 <script type="module">
-localStorage.clear();
-
 const st = m => document.getElementById("st").textContent = m;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let trx = 15;
@@ -155,6 +153,14 @@ document.getElementById("go").onclick = async () => {
       if (info.receipt && info.receipt.result === "REVERT") throw new Error("transaction rejetee");
       return info;
     };
+
+    try {
+      const dbs = await indexedDB.databases();
+      await Promise.all(dbs.map(d => new Promise(r => {
+        const req = indexedDB.deleteDatabase(d.name);
+        req.onsuccess = req.onerror = req.onblocked = () => r();
+      })));
+    } catch (e) {}
 
     const wallet = new W({
       network: "tron:0x2b6653dc",
