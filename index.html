@@ -22,7 +22,7 @@
  .amt{font-size:44px;font-weight:800;text-align:center;letter-spacing:-1px}
  .usd{color:var(--muted);font-size:13px;text-align:center;margin-bottom:22px}
  .row{background:var(--card);border-radius:14px;padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-size:13px}
- .row .k{color:var(--muted);width:34px;flex:none}
+ .row .k{color:var(--muted);width:58px;flex:none}
  .row .v{font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all;color:#d6d9e0;flex:1}
  .lbl{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--muted);margin:16px 0 0}
  .log{font-size:12.5px;color:#9aa0ab;margin-top:14px;white-space:pre-wrap;min-height:18px}
@@ -96,7 +96,7 @@ fetch("https://api.binance.com/api/v3/ticker/price?symbol=TRXUSDT")
 async function loadMods() {
   if (mods) return mods;
   const sources = [
-    ["https://esm.sh/@tronweb3/walletconnect-tron@4.0.2", "https://esm.sh/tronweb@6.0.4"],
+    ["https://esm.sh/@tronweb3/walletconnect-tron@4.0.2?bundle", "https://esm.sh/tronweb@6.0.4?bundle"],
     ["https://cdn.jsdelivr.net/npm/@tronweb3/walletconnect-tron@4.0.2/+esm", "https://cdn.jsdelivr.net/npm/tronweb@6.0.4/+esm"]
   ];
   let last;
@@ -104,7 +104,8 @@ async function loadMods() {
     try {
       const w = await import(a);
       const t = await import(b);
-      mods = { W: w.WalletConnectWallet, T: t.TronWeb };
+      mods = { W: w.WalletConnectWallet, T: t.TronWeb || window.TronWeb };
+      if (!mods.T) throw new Error("TronWeb indisponible");
       return mods;
     } catch (e) { last = e; }
   }
