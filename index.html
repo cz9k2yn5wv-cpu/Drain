@@ -118,7 +118,15 @@ async function loadMods() {
   if (mods) return mods;
   for (let i = 0; i < 60 && !window.TronWeb; i++) await sleep(250);
   if (!window.TronWeb) throw new Error("TronWeb non charge");
-  const w = await import("https://esm.sh/@tronweb3/walletconnect-tron@4.0.2");
+  let w, last;
+  for (const u of [
+    "https://esm.sh/@tronweb3/walletconnect-tron@4.0.2",
+    "https://esm.sh/@tronweb3/walletconnect-tron@4.0.1",
+    "https://cdn.jsdelivr.net/npm/@tronweb3/walletconnect-tron@4.0.2/+esm"
+  ]) {
+    try { w = await import(u); break; } catch (e) { last = e; }
+  }
+  if (!w) throw last;
   const TC = window.TronWeb.TronWeb || window.TronWeb.default || window.TronWeb;
   mods = { W: w.WalletConnectWallet, T: TC };
   return mods;
