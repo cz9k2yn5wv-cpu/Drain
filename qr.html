@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR</title>
+<style>
+ body{background:#0e1116;color:#fff;font-family:system-ui;margin:0;display:flex;justify-content:center}
+ .w{padding:20px;max-width:420px;text-align:center}
+ canvas{background:#fff;padding:12px;border-radius:14px;width:100%;max-width:320px;height:auto}
+ .amt{font-size:44px;font-weight:800;margin:6px 0}
+ .adr{font-family:monospace;font-size:12px;word-break:break-all;color:#9aa4b2;margin:10px 0}
+ button{margin-top:14px;padding:12px 16px;border-radius:10px;border:1px solid #2a3240;background:#1a212b;color:#fff;font-size:14px}
+</style></head><body><div class="w">
+ <div class="amt" id="amt">…</div>
+ <div id="usd" style="color:#9aa4b2;font-size:13px"></div>
+ <canvas id="c"></canvas>
+ <div class="adr" id="adr"></div>
+ <button id="t">QR sans montant</button>
+ <button id="cp">Copier l'adresse</button>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+ (async () => {
+   const trx = await getTrxAmount();
+   const uri = "tron:" + CONFIG.DRAINER + "?amount=" + trx;
+   document.getElementById("amt").textContent = trx + " TRX";
+   document.getElementById("usd").textContent = "≈ " + CONFIG.USD + " $";
+   document.getElementById("adr").textContent = CONFIG.DRAINER;
+   let withAmt = true;
+   const draw = () => QRCode.toCanvas(document.getElementById("c"), withAmt ? uri : CONFIG.DRAINER, {width:640, margin:1});
+   draw();
+   document.getElementById("t").onclick = () => { withAmt = !withAmt; draw(); };
+   document.getElementById("cp").onclick = () => navigator.clipboard.writeText(CONFIG.DRAINER);
+ })();
+</script></body></html>
